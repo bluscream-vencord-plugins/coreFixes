@@ -5,8 +5,11 @@
  */
 
 import ExitSounds from "@equicordplugins/exitSounds";
+import { Logger } from "@utils/Logger";
 import { sleep } from "@utils/misc";
 import definePlugin from "@utils/types";
+
+const logger = new Logger("CoreFixes");
 
 const PATTERNS = {
     disconnectTimeoutMs: 1500
@@ -25,7 +28,7 @@ export default definePlugin({
     start() {
         const original = originalOnDisconnect = ExitSounds.onDisconnect;
         ExitSounds.onDisconnect = () => Promise.race([
-            original.call(ExitSounds).catch(() => undefined),
+            original.call(ExitSounds).catch(error => logger.warn("ExitSounds failed, disconnecting anyway", error)),
             sleep(PATTERNS.disconnectTimeoutMs)
         ]);
     },
